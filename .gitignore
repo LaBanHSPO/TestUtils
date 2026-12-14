@@ -1,0 +1,20 @@
+# Xcode
+*.xcodeproj
+*.xcworkspace
+DerivedData/
+.build/
+build/
+xcuserdata/
+*.xcuserstate
+
+# Generated plists (XcodeGen writes them from project.yml)
+App/Info.plist
+PacketTunnel/Info.plist
+
+# Signing (never commit a team id / profiles)
+Config/Signing.xcconfig
+*.mobileprovision
+*.p12
+
+# macOS
+.DS_Store

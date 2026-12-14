@@ -1,0 +1,12 @@
+// Placeholder identifiers for TestKit. This is the single source of truth for
+// every bundle id / App Group / Keychain group used by the project.
+// To sign on a device, copy Config/Signing.example.xcconfig to
+// Config/Signing.xcconfig and fill in DEVELOPMENT_TEAM.
+
+APP_BUNDLE_ID = com.pan.testkit
+EXTENSION_BUNDLE_ID = com.pan.testkit.PacketTunnel
+APP_GROUP_ID = group.com.pan.testkit
+KEYCHAIN_ACCESS_GROUP = $(AppIdentifierPrefix)com.pan.testkit.shared
+
+// Optional: user-provided signing settings (untracked).
+#include? "Signing.xcconfig"
