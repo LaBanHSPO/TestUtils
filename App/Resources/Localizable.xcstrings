@@ -1242,23 +1242,6 @@
         }
       }
     },
-    "hosts.addEntry": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add entry"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thêm mục"
-          }
-        }
-      }
-    },
     "hosts.connect": {
       "extractionState": "manual",
       "localizations": {
@@ -1310,23 +1293,6 @@
         }
       }
     },
-    "hosts.connection.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connection"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kết nối"
-          }
-        }
-      }
-    },
     "hosts.disconnect": {
       "extractionState": "manual",
       "localizations": {
@@ -1350,64 +1316,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add and enable at least one entry before connecting."
+            "value": "Turn on at least one host in Step 1 before connecting."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hãy thêm và bật ít nhất một mục trước khi kết nối."
-          }
-        }
-      }
-    },
-    "hosts.entries.empty": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No entries yet."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chưa có mục nào."
-          }
-        }
-      }
-    },
-    "hosts.entries.footer": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Swipe an entry to enable, disable or delete it. Open it to edit or test."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vuốt một mục để bật, tắt hoặc xoá. Mở mục để sửa hoặc kiểm tra."
-          }
-        }
-      }
-    },
-    "hosts.entries.header": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Host entries"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Danh sách host"
+            "value": "Hãy bật ít nhất một host ở Bước 1 trước khi kết nối."
           }
         }
       }
@@ -1429,36 +1344,19 @@
         }
       }
     },
-    "hosts.entry.address.header": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Addresses"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Địa chỉ"
-          }
-        }
-      }
-    },
     "hosts.entry.edit": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Edit entry"
+            "value": "Edit host"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sửa mục"
+            "value": "Sửa host"
           }
         }
       }
@@ -1469,13 +1367,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hostname"
+            "value": "e.g. api.myapp.com"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tên miền"
+            "value": "vd api.myapp.com"
           }
         }
       }
@@ -1503,13 +1401,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hostname"
+            "value": "Host"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tên miền"
+            "value": "Host"
           }
         }
       }
@@ -1520,13 +1418,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "IPv4 address"
+            "value": "e.g. 10.0.0.5"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Địa chỉ IPv4"
+            "value": "vd 10.0.0.5"
           }
         }
       }
@@ -1554,13 +1452,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "New entry"
+            "value": "New host"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mục mới"
+            "value": "Thêm host"
           }
         }
       }
@@ -1816,23 +1714,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nhập / xuất"
-          }
-        }
-      }
-    },
-    "hosts.menu": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "More actions"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thao tác khác"
           }
         }
       }
@@ -6372,6 +6253,227 @@
           "stringUnit": {
             "state": "translated",
             "value": "Breakpoint (tạm dừng và sửa request/response trực tiếp) không có trong bản MVP này."
+          }
+        }
+      }
+    },
+    "hosts.addHost": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add host"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thêm host"
+          }
+        }
+      }
+    },
+    "hosts.advanced": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Advanced"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nâng cao"
+          }
+        }
+      }
+    },
+    "hosts.empty.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap “Add host”, type a host such as api.myapp.com, then the IP address of the server it should point to."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bấm “Thêm host”, gõ host cần chuyển hướng (vd api.myapp.com), rồi nhập địa chỉ IP của máy chủ muốn trỏ tới."
+          }
+        }
+      }
+    },
+    "hosts.empty.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hosts yet"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa có host nào"
+          }
+        }
+      }
+    },
+    "hosts.entry.enabled": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on this host"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bật host này"
+          }
+        }
+      }
+    },
+    "hosts.entry.ipv4.footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The IPv4 address of the server this host should point to."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Địa chỉ IPv4 của máy chủ mà host này sẽ trỏ tới."
+          }
+        }
+      }
+    },
+    "hosts.entry.ipv4.header": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redirect to server (IP)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chuyển tới máy chủ (IP)"
+          }
+        }
+      }
+    },
+    "hosts.entry.more.header": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More options"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tuỳ chọn thêm"
+          }
+        }
+      }
+    },
+    "hosts.entry.row.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the host to edit or test it."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở host để sửa hoặc kiểm tra."
+          }
+        }
+      }
+    },
+    "hosts.step1.footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use the switch to turn a host on or off. Tap a host to edit or test it, swipe left to delete."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gạt công tắc để bật hoặc tắt từng host. Chạm vào host để sửa hoặc kiểm tra, vuốt sang trái để xoá."
+          }
+        }
+      }
+    },
+    "hosts.step1.header": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step 1 · Choose hosts to redirect"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bước 1 · Chọn host cần chuyển hướng"
+          }
+        }
+      }
+    },
+    "hosts.step2.enabledCount %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hosts on: %lld"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Host đang bật: %lld"
+          }
+        }
+      }
+    },
+    "hosts.step2.header": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step 2 · Turn on redirection"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bước 2 · Bật chuyển hướng"
           }
         }
       }

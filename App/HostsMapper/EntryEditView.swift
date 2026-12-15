@@ -51,19 +51,26 @@ struct EntryEditView: View {
                         .keyboardType(.numbersAndPunctuation)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
+                } header: {
+                    Text("hosts.entry.ipv4.header")
+                } footer: {
+                    Text("hosts.entry.ipv4.footer")
+                }
+
+                Section {
+                    Toggle("hosts.entry.enabled", isOn: $isEnabled)
+                }
+
+                Section {
                     TextField("hosts.entry.ipv6", text: $ipv6)
                         .keyboardType(.numbersAndPunctuation)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
+                    TextField("hosts.entry.note", text: $note)
                 } header: {
-                    Text("hosts.entry.address.header")
+                    Text("hosts.entry.more.header")
                 } footer: {
                     Text("hosts.entry.address.footer")
-                }
-
-                Section {
-                    Toggle("common.enabled", isOn: $isEnabled)
-                    TextField("hosts.entry.note", text: $note)
                 }
 
                 if let validationMessage {
