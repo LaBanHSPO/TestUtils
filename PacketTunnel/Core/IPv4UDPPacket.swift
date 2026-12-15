@@ -45,6 +45,8 @@ public enum IPv4UDPPacket {
     public static let ipv4HeaderLength = 20
     public static let udpHeaderLength = 8
     public static let udpProtocol: UInt8 = 17
+    /// Largest UDP payload that fits in one IPv4 datagram (65535 - 20 - 8).
+    public static let maxUDPPayload = Int(UInt16.max) - ipv4HeaderLength - udpHeaderLength
 
     public static func parse(_ bytes: [UInt8]) -> UDPPacket? {
         guard bytes.count >= ipv4HeaderLength + udpHeaderLength else { return nil }

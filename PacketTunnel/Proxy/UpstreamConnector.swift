@@ -149,13 +149,19 @@ public enum ProxyHeaderPolicy {
         "keep-alive"
     ]
 
-    public static func sanitizedHeaders(_ headers: HTTPHeaders) -> HTTPHeaders {
+    /// Strips hop-by-hop headers and forces `Connection: close`. When
+    /// `allowUpgrade` is true (the decrypted path, which can splice a 101
+    /// response into a byte relay) and the request carries an `Upgrade`
+    /// header, `Connection: Upgrade` is sent instead so WebSocket handshakes
+    /// reach the origin intact.
+    public static func sanitizedHeaders(_ headers: HTTPHeaders, allowUpgrade: Bool = false) -> HTTPHeaders {
         var result = HTTPHeaders()
         for (name, value) in headers {
             if hopByHopHeaders.contains(name.lowercased()) { continue }
             result.add(name: name, value: value)
         }
-        result.replaceOrAdd(name: "Connection", value: "close")
+        let isUpgrade = allowUpgrade && headers.first(name: "Upgrade").map { !$0.isEmpty } == true
+        result.replaceOrAdd(name: "Connection", value: isUpgrade ? "Upgrade" : "close")
         return result
     }
 }

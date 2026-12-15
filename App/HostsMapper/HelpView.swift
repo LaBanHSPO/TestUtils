@@ -31,6 +31,17 @@ struct HelpView: View {
                         "help.multiquestion.body"
                     ])
 
+                    section(titleKey: "help.section.inspector", bodyKeys: [
+                        "help.inspector.setup",
+                        "help.inspector.limits",
+                        "help.inspector.pinning",
+                        "help.inspector.masking",
+                        "help.inspector.ruleOrder",
+                        "help.inspector.mapRemote",
+                        "help.inspector.websocket",
+                        "help.inspector.breakpoints"
+                    ])
+
                     section(titleKey: "help.section.privacy", bodyKeys: [
                         "help.privacy.body"
                     ])

@@ -106,6 +106,25 @@ final class ProxyIntegrationTests: XCTestCase {
         XCTAssertGreaterThan(sessions.first?.responseBytes ?? 0, 0)
     }
 
+    /// The client must receive the whole response: the connection is closed
+    /// only after the final `.end` write completes.
+    func testLargePlainResponseIsNotTruncated() throws {
+        let body = String(repeating: "a", count: 4 * 1_024 * 1_024)
+        let upstream = TestTCPServer(mode: .http(body: body))
+        try upstream.start()
+        self.upstream = upstream
+        let port = try startProxy()
+
+        let client = TestTCPClient(port: port)
+        try client.connect()
+        defer { client.close() }
+        client.send("GET http://127.0.0.1:\(upstream.port)/big HTTP/1.1\r\nHost: 127.0.0.1:\(upstream.port)\r\n\r\n")
+        let response = client.collectUntilClosed(timeout: 10)
+        let separator = Data("\r\n\r\n".utf8)
+        let headerEnd = try XCTUnwrap(response.range(of: separator))
+        XCTAssertEqual(response.count - headerEnd.upperBound, body.utf8.count)
+    }
+
     func testOriginFormRequestUsesHostHeader() throws {
         let upstream = TestTCPServer(mode: .http(body: "ok"))
         try upstream.start()

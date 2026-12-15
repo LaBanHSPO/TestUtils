@@ -81,9 +81,10 @@ final class HostsMapperViewModel: ObservableObject {
     // MARK: - Connection
 
     func connect() async {
-        // Brief rule 3 + phase 4: refuse before touching the tunnel when there
-        // is nothing to map, so DNS is never captured for an empty list.
-        guard enabledEntriesCount > 0 else {
+        // Refuse before touching the tunnel when there is nothing to map and
+        // nothing to inspect, so DNS is never captured for an empty list. An
+        // inspect domain alone is enough to start (proxy-only mode).
+        guard enabledEntriesCount > 0 || store.hasInspectDomains() else {
             alertMessage = String(localized: "tunnel.error.noEnabledEntries")
             return
         }
@@ -269,11 +270,13 @@ final class HostsMapperViewModel: ObservableObject {
         return document.profiles.indices.first
     }
 
-    /// Save JSON first, then reload the extension — and only when connected.
+    /// Save JSON first, then reload the extension while it is connected or
+    /// still connecting (the extension may already have read the old file).
     private func persist(_ updated: ProfilesDocument) async throws {
         try store.saveDocument(updated)
         document = updated
-        if connectionState.isConnected {
+        connectionState = tunnel.state
+        if connectionState.isConnected || connectionState == .connecting {
             await tunnel.reloadExtension()
         }
     }

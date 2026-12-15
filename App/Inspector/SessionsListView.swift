@@ -7,6 +7,10 @@ struct SessionsListView: View {
     @ObservedObject var store: SessionsStore
     @State private var query = SessionQuery()
     @State private var isConfirmingClear = false
+    @State private var pendingExport: ExportAction?
+    @State private var exported: ExportedFiles?
+    @State private var exportTask: Task<Void, Never>?
+    @State private var exportError: String?
 
     private static let timeFormatter: DateFormatter = {
         let formatter = DateFormatter()
@@ -26,10 +30,14 @@ struct SessionsListView: View {
                 }
             } else {
                 ForEach(store.sessions) { session in
-                    SessionRow(session: session, timeFormatter: Self.timeFormatter)
-                        .task {
-                            await store.loadMoreIfNeeded(current: session, filters: query)
-                        }
+                    NavigationLink {
+                        SessionDetailView(session: session)
+                    } label: {
+                        SessionRow(session: session, timeFormatter: Self.timeFormatter)
+                    }
+                    .task {
+                        await store.loadMoreIfNeeded(current: session, filters: query)
+                    }
                 }
 
                 if store.hasMore {
@@ -51,6 +59,43 @@ struct SessionsListView: View {
             ToolbarItem(placement: .primaryAction) {
                 filterMenu
             }
+            ToolbarItem(placement: .secondaryAction) {
+                Button {
+                    pendingExport = .har
+                } label: {
+                    Label("sessions.exportHARAll", systemImage: "square.and.arrow.up")
+                }
+                .disabled(store.sessions.isEmpty || exportTask != nil)
+            }
+        }
+        .overlay {
+            if exportTask != nil {
+                VStack(spacing: 12) {
+                    ProgressView()
+                    Text("sessions.exporting")
+                        .font(.callout)
+                    Button("common.cancel", role: .cancel) {
+                        exportTask?.cancel()
+                    }
+                }
+                .padding(20)
+                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+            }
+        }
+        .sensitiveExportPrompt($pendingExport) { _, includeSensitive in
+            exportAll(includeSensitive: includeSensitive)
+        }
+        .exportShareSheet($exported)
+        .alert(
+            "export.error.title",
+            isPresented: Binding(
+                get: { exportError != nil },
+                set: { if !$0 { exportError = nil } }
+            )
+        ) {
+            Button("common.ok", role: .cancel) { exportError = nil }
+        } message: {
+            Text(exportError ?? "")
         }
         .refreshable {
             await store.reload(filters: query)
@@ -60,6 +105,30 @@ struct SessionsListView: View {
         }
         .onChange(of: query) { _ in
             Task { await store.reload(filters: query) }
+        }
+    }
+
+    /// Exports every session matching the current filters (not only the
+    /// loaded page). Sessions are paged from disk and streamed into the file.
+    private func exportAll(includeSensitive: Bool) {
+        let filters = query
+        exportTask = Task {
+            let work = Task.detached(priority: .userInitiated) {
+                try SessionExporter().exportHAR(filters: filters, includeSensitive: includeSensitive)
+            }
+            do {
+                let files = try await withTaskCancellationHandler {
+                    try await work.value
+                } onCancel: {
+                    work.cancel()
+                }
+                exported = files
+            } catch is CancellationError {
+                // The user cancelled; the exporter already removed its files.
+            } catch {
+                exportError = error.localizedDescription
+            }
+            exportTask = nil
         }
     }
 
@@ -134,7 +203,7 @@ private struct SessionRow: View {
                 Text(session.method)
                     .font(.caption.weight(.bold).monospaced())
                     .foregroundStyle(methodColor)
-                Text(session.host + session.path)
+                Text(session.host + Masking.maskQuery(in: session.path))
                     .font(.callout.monospaced())
                     .lineLimit(1)
                 Spacer()

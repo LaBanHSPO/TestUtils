@@ -23,12 +23,6 @@ packages:
   SwiftNIO SSL:
     url: https://github.com/apple/swift-nio-ssl.git
     exactVersion: 2.38.1
-  SwiftCertificates:
-    url: https://github.com/apple/swift-certificates.git
-    exactVersion: 1.22.0
-  SwiftCrypto:
-    url: https://github.com/apple/swift-crypto.git
-    exactVersion: 5.2.0
 
 settings:
   base:
@@ -40,6 +34,9 @@ settings:
     MARKETING_VERSION: "0.1.0"
     CODE_SIGN_STYLE: Automatic
     ENABLE_USER_SCRIPT_SANDBOXING: NO
+    ENABLE_DEBUG_DYLIB: NO
+    SWIFT_ENABLE_EXPLICIT_MODULES: NO
+    CLANG_ENABLE_EXPLICIT_MODULES: NO
     SWIFT_EMIT_LOC_STRINGS: YES
 
 targets:
@@ -121,7 +118,7 @@ targets:
 
   # ------------------------------------------------------------ cores ----
   TestKitShared:
-    type: framework
+    type: library.static
     platform: iOS
     sources:
       - path: Shared
@@ -130,7 +127,6 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).shared
-        MACH_O_TYPE: staticlib
         DEFINES_MODULE: YES
         SKIP_INSTALL: YES
         GENERATE_INFOPLIST_FILE: YES
@@ -164,9 +160,12 @@ targets:
         product: NIOPosix
       - package: SwiftNIO
         product: NIOHTTP1
+      - package: SwiftNIO
+        product: NIOTLS
       - package: SwiftNIO SSL
         product: NIOSSL
       - sdk: libsqlite3.tbd
+      - sdk: libz.tbd
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).proxycore

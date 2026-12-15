@@ -10,6 +10,7 @@ struct InspectorHomeView: View {
     @State private var newBypassDomain = ""
     @State private var showWarning = false
     @State private var isConfirmingClear = false
+    @State private var isConfirmingWipe = false
     @State private var sessionStore = SessionsStore()
 
     var body: some View {
@@ -100,6 +101,63 @@ struct InspectorHomeView: View {
                 Text("inspector.bypass.footer")
             }
 
+            if !model.autoBypassEntries.isEmpty {
+                Section {
+                    ForEach(model.autoBypassEntries, id: \.host) { entry in
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(entry.host).font(.body.monospaced())
+                                Text(entry.date, format: .dateTime.day().month().hour().minute())
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Button(role: .destructive) {
+                                Task { await model.removeAutoBypass(host: entry.host) }
+                            } label: {
+                                Image(systemName: "minus.circle")
+                            }
+                            .buttonStyle(.borderless)
+                            .accessibilityLabel(Text("inspector.autoBypass.remove"))
+                        }
+                    }
+                } header: {
+                    Text("inspector.autoBypass.header")
+                } footer: {
+                    Text("inspector.autoBypass.footer")
+                }
+            }
+
+            Section {
+                NavigationLink {
+                    CertificateOnboardingView()
+                } label: {
+                    HStack {
+                        Label("certificate.title", systemImage: "checkmark.seal")
+                        Spacer()
+                        Text(model.hasRootCA ? "certificate.status.installed" : "certificate.status.missing")
+                            .font(.caption)
+                            .foregroundStyle(model.hasRootCA ? Color.green : Color.orange)
+                    }
+                }
+            } header: {
+                Text("inspector.certificate.header")
+            } footer: {
+                Text("inspector.certificate.footer")
+            }
+
+            Section {
+                NavigationLink {
+                    RuleSetsView(tunnel: TunnelManager())
+                } label: {
+                    Label("rules.title", systemImage: "slider.horizontal.3")
+                }
+            } header: {
+                Text("rules.section.header")
+            } footer: {
+                Text("rules.section.footer")
+            }
+
             Section {
                 Button {
                     Task { await model.togglePause() }
@@ -127,8 +185,51 @@ struct InspectorHomeView: View {
                 } label: {
                     Label("inspector.clear", systemImage: "trash")
                 }
+
+                Button(role: .destructive) {
+                    isConfirmingWipe = true
+                } label: {
+                    Label("inspector.wipe", systemImage: "trash.slash")
+                }
             } header: {
                 Text("inspector.capture.header")
+            }
+
+            Section {
+                Picker("inspector.settings.bodyLimit", selection: Binding(
+                    get: { model.settings.bodyCaptureLimit },
+                    set: { value in Task { await model.setBodyCaptureLimit(value) } }
+                )) {
+                    ForEach(options(InspectorViewModel.bodyCaptureLimitOptions, current: model.settings.bodyCaptureLimit), id: \.self) { bytes in
+                        Text(BodyContent.byteCount(bytes)).tag(bytes)
+                    }
+                }
+                Picker("inspector.settings.cacheMax", selection: Binding(
+                    get: { model.settings.cacheMaxBytes },
+                    set: { value in Task { await model.setCacheMaxBytes(value) } }
+                )) {
+                    ForEach(options(InspectorViewModel.cacheMaxOptions, current: model.settings.cacheMaxBytes), id: \.self) { bytes in
+                        Text(BodyContent.byteCount(bytes)).tag(bytes)
+                    }
+                }
+                Picker("inspector.settings.retention", selection: Binding(
+                    get: { model.settings.retentionDays },
+                    set: { value in Task { await model.setRetentionDays(value) } }
+                )) {
+                    ForEach(options(InspectorViewModel.retentionDayOptions, current: model.settings.retentionDays), id: \.self) { days in
+                        Text(days == 1
+                             ? String(localized: "inspector.settings.retention.one")
+                             : String(format: String(localized: "inspector.settings.retention.many"), days))
+                            .tag(days)
+                    }
+                }
+                LabeledContent("inspector.settings.cacheUsage") {
+                    Text(BodyContent.byteCount(model.cacheUsageBytes))
+                }
+            } header: {
+                Text("inspector.settings.header")
+            } footer: {
+                Text("inspector.settings.footer")
             }
 
             Section {
@@ -158,7 +259,16 @@ struct InspectorHomeView: View {
         }
         .confirmationDialog("inspector.clear.confirm", isPresented: $isConfirmingClear, titleVisibility: .visible) {
             Button("inspector.clear", role: .destructive) {
-                Task { await model.clearSessions() }
+                Task {
+                    await model.clearSessions()
+                    await model.refreshCacheUsage()
+                }
+            }
+            Button("common.cancel", role: .cancel) {}
+        }
+        .confirmationDialog("inspector.wipe.confirm", isPresented: $isConfirmingWipe, titleVisibility: .visible) {
+            Button("inspector.wipe", role: .destructive) {
+                Task { await model.wipeAll() }
             }
             Button("common.cancel", role: .cancel) {}
         }
@@ -167,7 +277,18 @@ struct InspectorHomeView: View {
                 showWarning = true
             }
             model.refreshSessionCount()
+            model.refreshRootCA()
+            model.refreshAutoBypass()
         }
+        .task {
+            await model.refreshCacheUsage()
+        }
+    }
+
+    /// The offered choices, plus the saved value when it is not one of them, so
+    /// a hand-edited setting is shown as-is instead of silently replaced.
+    private func options(_ values: [Int], current: Int) -> [Int] {
+        values.contains(current) ? values : (values + [current]).sorted()
     }
 }
 

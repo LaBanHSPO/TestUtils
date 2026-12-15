@@ -1,7 +1,7 @@
 ---
 phase: 7
 title: "Phase 7: Rewrite-Rules"
-status: todo
+status: done
 priority: P1
 effort: "2.5d"
 dependencies: [6]

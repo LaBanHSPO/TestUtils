@@ -20,6 +20,12 @@ struct TestKitApp: App {
             NavigationStack {
                 HomeView()
             }
+            .safeAreaInset(edge: .top, spacing: 0) {
+                VStack(spacing: 0) {
+                    MITMActiveBanner()
+                    AutoBypassBanner()
+                }
+            }
             .environmentObject(hostsModel)
             .environmentObject(inspectorModel)
         }

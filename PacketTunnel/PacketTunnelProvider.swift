@@ -19,9 +19,11 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
 
     private var forwarder: UpstreamForwarder?
     private var proxyServer: ProxyServer?
+    private var certificateAuthority: CertificateAuthority?
     private var matchTable = MatchTable(entries: [])
     private var settings = AppSettings()
     private var inspectSettings = InspectSettings()
+    private var rules: [Rule] = []
     private var capturePaused = false
     private var isReading = false
     private var isStopped = false
@@ -36,7 +38,9 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
                 let profile = active?.profile ?? Profile(name: "Default")
                 self.settings = active?.settings ?? AppSettings()
                 self.inspectSettings = self.store.loadInspectSettings()
+                self.rules = self.loadRules(for: profile)
                 self.matchTable = MatchTable(entries: profile.enabledEntries)
+                self.loadCertificateAuthority()
 
                 let inspectDomains = self.inspectSettings.normalizedInspectDomains
                 guard !self.matchTable.isEmpty || !inspectDomains.isEmpty else {
@@ -160,7 +164,9 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
             networkSettings.dnsSettings = dns
         }
 
-        if !inspectDomains.isEmpty {
+        // Proxy settings only when the list is non-empty AND a listener is
+        // running, so apps are never pointed at a dead 127.0.0.1 port.
+        if !inspectDomains.isEmpty, proxyServer != nil {
             let proxy = NEProxySettings()
             proxy.httpEnabled = true
             proxy.httpsEnabled = true
@@ -203,6 +209,12 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
     /// Re-reads the active profile and the inspect settings, then re-applies.
     /// When both lists are empty the tunnel is cancelled (brief rule 3).
     private func reload(completion: @escaping (Error?) -> Void) {
+        // A reload that races a stop (both lists emptied, then re-enabled
+        // before teardown) must not re-apply settings on a stopped tunnel.
+        guard !isStopped else {
+            completion(nil)
+            return
+        }
         let active: ActiveProfile?
         do {
             active = try store.loadActiveProfile()
@@ -213,7 +225,9 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         let profile = active?.profile ?? Profile(name: "Default")
         settings = active?.settings ?? AppSettings()
         inspectSettings = store.loadInspectSettings()
+        rules = loadRules(for: profile)
         matchTable = MatchTable(entries: profile.enabledEntries)
+        loadCertificateAuthority()
         forwarder?.updateUpstreamHost(settings.upstreamDNS)
 
         let hasDNS = !matchTable.isEmpty
@@ -227,18 +241,28 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
             return
         }
 
+        var proxyError: Error?
         do {
             try startProxyIfNeeded()
-            proxyServer?.update(matchTable: matchTable, settings: inspectSettings)
+            proxyServer?.update(matchTable: matchTable, settings: inspectSettings, rules: rules)
             if !hasProxy {
                 stopProxy()
             }
         } catch {
-            completion(error)
-            return
+            // Keep Hosts Mapper updates working: apply the DNS part even when
+            // the proxy listener cannot start. `makeNetworkSettings` leaves the
+            // proxy out while no listener is running.
+            logger.error("proxy failed to start on reload: \(error.localizedDescription)")
+            proxyError = error
+            guard hasDNS else {
+                completion(error)
+                return
+            }
         }
 
-        applyNetworkSettings(completion: completion)
+        applyNetworkSettings { error in
+            completion(error ?? proxyError)
+        }
     }
 
     private func startProxyIfNeeded() throws {
@@ -246,10 +270,23 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         guard !inspectDomains.isEmpty else { return }
         if proxyServer != nil { return }
 
+        var mitm: MITMConfiguration?
+        if let certificateAuthority {
+            mitm = MITMConfiguration(
+                certificateAuthority: certificateAuthority,
+                bodiesDirectoryPath: BodyStore(appGroup: store).directory.path,
+                rules: rules,
+                mapLocalDirectoryPath: store.mapLocalDirectory.path
+            )
+        }
+
         let configuration = ProxyServer.Configuration(
             matchTable: matchTable,
             inspectSettings: inspectSettings,
-            captureDatabasePath: store.url(for: TestKitConstants.FileName.captureDatabase).path
+            captureDatabasePath: store.url(for: TestKitConstants.FileName.captureDatabase).path,
+            mitm: mitm,
+            rules: rules,
+            autoBypassStore: AutoBypassStore(appGroup: store)
         )
         let server = try ProxyServer(configuration: configuration)
         server.runtime.setPaused(capturePaused)
@@ -263,6 +300,26 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         logger.info("local proxy listening on 127.0.0.1:\(TestKitConstants.proxyPort)")
     }
 
+    private func loadRules(for profile: Profile) -> [Rule] {
+        let document = store.loadRulesDocument()
+        if let ruleSetID = profile.ruleSetID,
+           let set = document.sets.first(where: { $0.id == ruleSetID }) {
+            return set.rules
+        }
+        return document.activeSet?.rules ?? []
+    }
+
+    /// Loads the shared root CA. Absent or unreadable means "metadata only":
+    /// the proxy keeps working with CONNECT tunnels.
+    private func loadCertificateAuthority() {
+        do {
+            certificateAuthority = try CertificateAuthority.load(store: KeychainCAPrivateKeyStore(), appGroup: store)
+        } catch {
+            certificateAuthority = nil
+            logger.error("could not load root CA: \(error.localizedDescription)")
+        }
+    }
+
     private func stopProxy() {
         proxyServer?.stop()
         proxyServer = nil
@@ -272,8 +329,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         proxyServer?.clearSessions()
         logFlusher.clear()
         store.clearQueryLog()
-        let bodies = store.directory(for: TestKitConstants.FileName.bodiesDirectory)
-        try? FileManager.default.removeItem(at: bodies)
+        BodyStore(appGroup: store).deleteAll()
     }
 
     // MARK: - Packet loop
@@ -341,6 +397,19 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
             guard let self else { return }
             switch result {
             case .success(let payload):
+                // An IPv4 datagram carries at most 65507 bytes of UDP payload;
+                // a larger upstream reply (possible over IPv6) cannot be
+                // relayed, so answer SERVFAIL instead of tripping the builder.
+                guard payload.count <= IPv4UDPPacket.maxUDPPayload else {
+                    self.sendResponse(query.servFailResponse(), to: packet)
+                    self.logFlusher.append(QueryLogEntry(
+                        domain: domain,
+                        type: typeName,
+                        outcome: .failed,
+                        detail: "upstream reply too large"
+                    ))
+                    return
+                }
                 self.sendResponse(payload, to: packet)
                 self.logFlusher.append(QueryLogEntry(
                     domain: domain,

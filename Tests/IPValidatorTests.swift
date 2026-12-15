@@ -43,6 +43,11 @@ final class IPValidatorTests: XCTestCase {
         XCTAssertTrue(IPValidator.isValidUpstreamDNS("2001:4860:4860::8888"))
         XCTAssertFalse(IPValidator.isValidUpstreamDNS(""))
         XCTAssertFalse(IPValidator.isValidUpstreamDNS("not-an-ip"))
+        // IPv4-mapped IPv6 must not bypass the loopback / tunnel-range checks.
+        XCTAssertFalse(IPValidator.isValidUpstreamDNS("::ffff:127.0.0.1"))
+        XCTAssertFalse(IPValidator.isValidUpstreamDNS("::ffff:198.18.0.1"))
+        XCTAssertFalse(IPValidator.isValidUpstreamDNS("::ffff:0.0.0.0"))
+        XCTAssertTrue(IPValidator.isValidUpstreamDNS("::ffff:1.1.1.1"))
         XCTAssertFalse(IPValidator.isValidUpstreamDNS("127.0.0.1"))
         XCTAssertFalse(IPValidator.isValidUpstreamDNS("::1"))
         XCTAssertFalse(IPValidator.isValidUpstreamDNS("198.18.0.53"))

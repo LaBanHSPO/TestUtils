@@ -2,8 +2,8 @@
 
 iOS toolbox for mobile testing and security. Module 1 is **Hosts Mapper**: map
 `hostname -> IP` on iPhone like `/etc/hosts`. Module 2 is the **Traffic
-Inspector**: a local HTTP proxy with metadata capture for the domains you
-choose (decryption/rewrite/HAR are the remaining phases, see "Status").
+Inspector**: a local HTTP/HTTPS proxy that captures, inspects and rewrites
+traffic for the domains you choose. Breakpoints are not part of this MVP.
 
 - Swift 5.9+, SwiftUI, iOS 16+
 - App + PacketTunnel Network Extension, data shared through an App Group
@@ -18,12 +18,17 @@ choose (decryption/rewrite/HAR are the remaining phases, see "Status").
 | 3 | Packet tunnel provider (DNS-only, forwarding, hot reload, query log) | done |
 | 4 | Hosts Mapper UI (en + vi, profiles, import/export, query log, settings, help) | done |
 | 5 | Local proxy + CONNECT tunnel + metadata capture + sessions list | done |
-| 6 | Root CA, MITM decryption, body capture to disk, session detail | not started |
-| 7 | Rewrite rules (header/body/status/map local/map remote/delay/block) | not started |
-| 8 | cURL/HAR export, repeat request, pinning auto-bypass, masking, wipe | not started |
+| 6 | Root CA, MITM decryption, body capture to disk, session detail | done |
+| 7 | Rewrite rules (header/body/status/map local/map remote/delay/block) | done with concerns |
+| 8 | cURL/HAR export, repeat request, pinning auto-bypass, masking, wipe, capture settings | done (breakpoints out of MVP scope) |
 
-So today HTTPS sessions appear with metadata only (`tunnel`/`bypassed`); bodies
-and the detail screen arrive with phase 6.
+HTTPS traffic for inspected domains is decrypted after the user trusts the
+TestKit Root CA; sessions show request/response headers, bodies (up to the
+capture limit), timing, WebSocket handshakes and a browser/CLI-style detail
+screen. Ordered rewrite rules can edit headers, bodies (regex and JSON path),
+status, delay, block, Map Local and Map Remote. Copy as cURL, HAR export (one
+session or the whole filtered list), repeat request and masked-by-default
+exports are available from the session screens.
 
 ## Requirements
 
@@ -37,10 +42,15 @@ Pinned packages (module 2), resolved with `exactVersion` in `project.yml`:
 |---|---|
 | swift-nio | 2.106.0 |
 | swift-nio-ssl | 2.38.1 |
-| swift-certificates | 1.22.0 |
-| swift-crypto | 5.2.0 |
-| swift-asn1 (transitive) | 1.7.6 |
 | swift-atomics / swift-collections / swift-system (transitive) | 1.3.1 / 1.7.7 / 1.9.1 |
+
+The root CA and leaf certificates are built with the system `Security` and
+`CryptoKit` frameworks plus a small, tested DER encoder in `Shared/`
+(`CertificateDER.swift`). An earlier attempt to link `swift-certificates` and
+`swift-crypto` hit an Xcode package-product wrapper problem (the transitive
+`Crypto` product framework was not linked on a clean build), so the MVP keeps
+the CA dependency-free. The root private key still only exists as an opaque
+`SecKey` in the shared Keychain; it is never serialized to a file.
 
 ## Generate the project
 
@@ -68,6 +78,23 @@ every key used in code is in the catalog, and runs the unit and in-process proxy
 integration tests on the first available iPhone simulator. A Network Extension
 cannot run on the Simulator, so tunnel behaviour is verified on a real device
 with the checklist for each phase.
+
+## Xcode Cloud
+
+The generated `TestKit.xcodeproj` (shared schemes and `Package.resolved`) and the
+generated `Info.plist` files are committed, so Xcode Cloud can read the project
+when a workflow is created. `project.yml` stays the source of truth:
+`ci_scripts/ci_post_clone.sh` installs XcodeGen and regenerates the project on
+every cloud build. After editing `project.yml`, run `xcodegen generate` and
+commit the regenerated project too.
+
+Suggested workflows:
+
+- **Test**: scheme `TestKitTests`, action *Test* on an iOS Simulator (iPhone).
+- **Archive**: scheme `TestKit`, action *Archive* for iOS. Xcode Cloud signs
+  with automatic signing and your team, which is why `Config/Signing.xcconfig`
+  is not needed in the cloud. The App IDs still need the capabilities listed
+  below.
 
 ## Manual Xcode steps (capabilities and signing)
 
@@ -118,7 +145,7 @@ with the checklist for each phase.
   non-empty, so DNS is never captured for an empty list. Disabling the last
   entry and the last inspect domain stops the tunnel.
 
-## Usage — Traffic Inspector (module 2, phase 5)
+## Usage — Traffic Inspector (module 2, phase 6)
 
 1. Open **Traffic Inspector** and add one or more **inspect domains**
    (`api.example.com`). Only those domains are routed to the local proxy
@@ -126,19 +153,114 @@ with the checklist for each phase.
 2. The **Bypass** list is tunneled but never decrypted. Apple domains
    (`apple.com`, `icloud.com`, `mzstatic.com`, …) are a hard floor that the
    extension always re-adds.
-3. Connect the tunnel (from Hosts Mapper). Plain HTTP requests are proxied with
-   the request line rewritten to origin form and `Proxy-*` hop headers removed.
-   `CONNECT` is passed through as a byte tunnel. **Pause capture** keeps proxying
-   but stops writing sessions.
-4. **Sessions** lists method, host, path, status, duration, bytes, state
-   (`tunnel` / `bypassed` / `failed`) with search plus filters for method,
-   status class and "rewritten only". Rows page from disk 100 at a time.
-5. **Clear sessions** deletes the capture database (through the extension while
+3. Open **Certificate** and follow the four steps: export/share `ca.cer` (or
+   use the one-shot local Safari download), install the profile, enable full
+   trust in Settings > General > About > Certificate Trust Settings, then tap
+   **Check trust**. The app issues a throwaway leaf and asks the system trust
+   evaluator, so no guessing is involved.
+4. Connect the tunnel (from Hosts Mapper). Plain HTTP is proxied with the
+   request line rewritten to origin form and `Proxy-*` hop headers removed.
+   `CONNECT` is a byte tunnel for bypassed hosts and a TLS-interception pipeline
+   (`decrypted`) for inspected hosts when the CA is trusted and present.
+   **Pause capture** keeps proxying but stops writing sessions.
+5. **Sessions** lists method, host, path, status, duration, bytes, state
+   (`decrypted` / `bypassed` / `tunnel` / `failed`) with search plus filters for
+   method, status class and "rewritten only". Rows page from disk 100 at a time.
+6. Tap a session for Overview / Request / Response / Timing. Headers and bodies
+   load lazily; JSON has tree and pretty views, bodies have raw/hex/image/
+   form-urlencoded views, gzip/deflate/brotli are decoded for display, and
+   Authorization/Cookie/password-like values are masked unless "show sensitive"
+   is on.
+7. WebSocket handshakes are captured (status 101 + headers) and frames pass
+   through unchanged.
+8. **Clear sessions** deletes the capture database (through the extension while
    it runs, directly on disk when it does not).
+9. **Capture limits** (Traffic Inspector): body capture limit (256 KB / 1 MB /
+   5 MB / 10 MB), cache size cap (100 / 200 / 500 MB) and retention (1 / 3 / 7 /
+   14 days). Each change is saved to `inspect-settings.json` and followed by a
+   `reload` command; the screen also shows the cache currently in use.
+10. **Wipe all data** (after a confirmation) deletes sessions, bodies, the query
+    log, the pinning auto-bypass list and every Map Local file.
 
-Capture data lives in `group.com.pan.testkit/capture.sqlite` (WAL). The
-extension is the only writer and batches writes (bounded queue, 1 s flush); the
-app opens it read-only per page, so it never holds a lock while suspended.
+### Export and masking
+
+- Authorization, Proxy-Authorization, Cookie and Set-Cookie headers, token-like
+  query parameters (`token`, `access_token`, `api_key`, `apikey`, `key`,
+  `password`, `secret`, `sig`, `signature`, case-insensitive, plus any name
+  matching `pass(word)?|secret|token|api[_-]?key`) and password-like JSON /
+  form-urlencoded fields are masked on screen until **Show sensitive values**.
+- Every export (**Copy as cURL**, **Export HAR**, **Export HAR (all)** from the
+  sessions list) first asks **Include sensitive values?**. Masked is the
+  default; including them makes the cURL command runnable as-is.
+- cURL quotes every argument with POSIX single quotes (including `-X 'METHOD'`).
+  A body that is not plain UTF-8 text (binary, NUL or control bytes) is written
+  to a sibling file and sent with `--data-binary @file`; the script and the body
+  file are shared together.
+- HAR 1.2: non-UTF-8 bodies are base64 with `encoding: "base64"` on both
+  `response.content` and `request.postData` (the latter is an extension, noted in
+  its `comment`); compressed bodies are decoded first; truncated captures carry
+  `comment: "truncated"`. **Export HAR (all)** exports the current filter, paged
+  from disk and streamed into the file.
+- Exported files are written to a temporary folder and deleted as soon as the
+  share sheet closes.
+
+### Repeat request
+
+**Repeat request** in a session opens an editor pre-filled with the method, URL,
+headers and captured body. Headers and text bodies can be edited; binary bodies
+are sent byte-exact; a body that was truncated at capture cannot be repeated (the
+editor explains why). The request is sent with an ephemeral `URLSession` (no
+cookie storage, no cache) and the status, headers and body (first 5 MB) are
+shown. If the host is inspected, the repeat goes through the proxy and is
+captured too.
+
+### SSL pinning auto-bypass
+
+After 3 client-side TLS handshake failures for one host within 10 minutes, the
+extension adds the host to `auto-bypass.json` (at most 500 hosts), records a
+`bypassed` session with error `possible pinning`, and posts a Darwin
+notification. The app shows a one-time banner "<host> was bypassed (possible
+SSL pinning)" and lists auto-bypassed hosts in Traffic Inspector; removing one
+reloads the extension so the host is decrypted again. The Apple floor is never
+affected.
+
+Capture data lives in `group.com.pan.testkit/capture.sqlite` (WAL) and body
+prefixes in `Library/Caches/bodies/`. The extension is the only writer and
+batches writes (bounded queue, 1 s flush); the app opens the database read-only
+per page, so it never holds a lock while suspended. A janitor runs at proxy
+start and every 10 minutes: sessions older than the retention window and the
+oldest rows (with their body files) are removed until the cache is under its
+size cap.
+
+## Usage — Rewrite rules (module 2, phase 7)
+
+1. Open **Traffic Inspector > Rewrite rules**. Rule sets are ordered lists; the
+   active set is used by the extension (a profile may point at a set, otherwise
+   the document's active set applies).
+2. A rule matches on scheme, host (exact or `*.example.com`), path (exact /
+   prefix / regex), method, query, header value or body text.
+   **Order semantics:** every enabled matching rule applies, from top to bottom,
+   and the actions inside a rule run in order, each seeing the result of the
+   previous one. Map Local and Block answer immediately and skip every later
+   action and rule. Delays add up (capped at 60 s).
+3. Request and response actions are separate: add/replace/remove header,
+   replace body (full, regex with `$1` captures, JSON path set/delete), set
+   status, Map Local (serve a file from `MapLocal/` without connecting
+   upstream), Map Remote (scheme/host/port/path), delay and block (status or
+   drop). Map Local and Block short-circuit the rest of that request.
+   **Map Remote and the query:** a Map Remote path keeps the original query
+   string unless the path itself contains `?`, in which case the query after
+   `?` replaces the original one.
+   The editor validates regexes, status codes (100–599) and delays (0–60000 ms)
+   and keeps **Save** disabled while any value is invalid; nothing is clamped
+   silently.
+4. Body actions buffer up to the capture limit. Larger bodies pass through
+   unchanged and the session records `rewriteSkipped(tooLarge)`.
+5. In a session, **Create rule from this request** pre-fills host/path/method.
+   **Test rules** applies the active set to the captured response and shows a
+   before/after status, header and body view.
+6. Header changes recompute `Content-Length` and remove `Transfer-Encoding` /
+   `Content-Encoding` when the body is edited.
 
 ## Known limitations — Hosts Mapper
 
@@ -155,12 +277,30 @@ app opens it read-only per page, so it never holds a lock while suspended.
 
 ## Known limitations — Traffic Inspector
 
-- Phase 5 records metadata only: HTTPS bodies need the MITM phase.
+- HTTPS bodies appear only after the TestKit Root CA is installed **and**
+  fully trusted; otherwise inspected hosts keep their usual TLS connection and
+  only CONNECT metadata is recorded.
+- The CA private key lives in the shared Keychain. Removing the app also removes
+  the ability to decrypt old captures; reinstall creates a new root, which must
+  be trusted again.
+- Each body is stored up to the configured limit (1 MB by default) and marked
+  truncated beyond it.
 - Apps that ignore the system proxy (raw sockets, some native networking stacks,
   QUIC/HTTP3, non-HTTP protocols) are not captured. The proxy only handles TCP
   HTTP/1.1.
-- The proxy closes the client connection after each plain HTTP response instead
-  of keeping it alive; HTTP/2 and HTTP/3 clients fall back or fail.
+- WebSocket frames are passed through but not parsed in this MVP.
+- Response body rewrites change what the client receives, but the body file
+  stores the original response prefix; a full before/after body diff is not in
+  this MVP.
+- Map Remote currently keeps the upstream TLS pipeline; a scheme change from
+  HTTPS to plain HTTP is not supported.
+- Breakpoints (pausing a request or response to edit it live) are **not**
+  included in this MVP.
+- Masking is best-effort: it covers the header names, parameter names and
+  JSON/form keys listed above, not secrets embedded in other formats (for
+  example a binary or multipart body).
+- The proxy closes the decrypted client connection after one HTTP response;
+  HTTP/2 and HTTP/3 clients fall back or fail.
 - Only one VPN configuration is active at a time on iOS.
 - Private Relay and DNS-over-HTTPS apps can bypass the DNS mapper.
 

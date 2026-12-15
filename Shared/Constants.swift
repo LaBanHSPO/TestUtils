@@ -70,6 +70,11 @@ public enum TestKitConstants {
     public static let retentionDays = 3
     public static let maxProxyConnections = 128
     public static let proxyIdleTimeoutSeconds: TimeInterval = 60
+    /// Pinning auto-bypass: this many client-side TLS handshake failures for
+    /// one host inside the window add the host to `auto-bypass.json`.
+    public static let pinningFailureThreshold = 3
+    public static let pinningFailureWindowSeconds: TimeInterval = 600
+    public static let autoBypassMaxEntries = 500
 
     // MARK: App Group files
 
@@ -93,6 +98,9 @@ public enum TestKitConstants {
         public static let logUpdated = "com.pan.testkit.log-updated"
         public static let sessionsUpdated = "com.pan.testkit.sessions-updated"
         public static let captureStateChanged = "com.pan.testkit.capture-state-changed"
+        /// A host was added to `auto-bypass.json` after repeated TLS handshake
+        /// failures (likely certificate pinning).
+        public static let autoBypassAdded = "com.pan.testkit.auto-bypass-added"
     }
 
     // MARK: Provider commands (app -> extension via sendProviderMessage)

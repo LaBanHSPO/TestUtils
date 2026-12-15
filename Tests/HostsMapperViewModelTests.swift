@@ -18,6 +18,7 @@ final class HostsMapperViewModelTests: XCTestCase {
         var savedDocuments: [ProfilesDocument] = []
         var queryLog: [QueryLogEntry] = []
         var didClearLogFile = false
+        var inspectDomainsPresent = false
 
         init(document: ProfilesDocument = ProfilesDocument.defaultDocument(), recorder: Recorder = Recorder()) {
             self.document = document
@@ -33,6 +34,8 @@ final class HostsMapperViewModelTests: XCTestCase {
         }
 
         func loadQueryLog() -> [QueryLogEntry] { queryLog }
+
+        func hasInspectDomains() -> Bool { inspectDomainsPresent }
 
         func clearQueryLog() {
             queryLog = []
@@ -111,6 +114,14 @@ final class HostsMapperViewModelTests: XCTestCase {
         await model.connect()
         XCTAssertEqual(tunnel.startCount, 0)
         XCTAssertNotNil(model.alertMessage)
+    }
+
+    func testConnectWithOnlyInspectDomainsStartsProxyOnlyMode() async {
+        let (model, store, tunnel, _) = makeModel(entries: [])
+        store.inspectDomainsPresent = true
+        await model.connect()
+        XCTAssertEqual(tunnel.startCount, 1)
+        XCTAssertNil(model.alertMessage)
     }
 
     func testConnectStartsTunnelAndReflectsState() async {

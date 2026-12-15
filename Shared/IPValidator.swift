@@ -29,9 +29,20 @@ public enum IPValidator {
         return withUnsafeBytes(of: &address) { Array($0) }
     }
 
-    /// `127.0.0.0/8` or `::1`.
+    /// The IPv4 address carried by an IPv4-mapped IPv6 address
+    /// (`::ffff:a.b.c.d`), so range checks cannot be bypassed by writing an
+    /// IPv4 address in IPv6 form.
+    static func ipv4OrMappedBytes(_ string: String) -> [UInt8]? {
+        if let bytes = ipv4Bytes(string) { return bytes }
+        guard let bytes = ipv6Bytes(string),
+              bytes.prefix(10).allSatisfy({ $0 == 0 }),
+              bytes[10] == 0xFF, bytes[11] == 0xFF else { return nil }
+        return Array(bytes[12..<16])
+    }
+
+    /// `127.0.0.0/8` or `::1` (also `::ffff:127.x.x.x`).
     public static func isLoopback(_ string: String) -> Bool {
-        if let bytes = ipv4Bytes(string) {
+        if let bytes = ipv4OrMappedBytes(string) {
             return bytes[0] == 127
         }
         if let bytes = ipv6Bytes(string) {
@@ -44,13 +55,13 @@ public enum IPValidator {
     /// `198.18.0.0/15`, the benchmark range reserved for the tunnel's virtual
     /// DNS server. An upstream DNS inside it would loop back into the tunnel.
     public static func isInTunnelReservedRange(_ string: String) -> Bool {
-        guard let bytes = ipv4Bytes(string) else { return false }
+        guard let bytes = ipv4OrMappedBytes(string) else { return false }
         return bytes[0] == 198 && (bytes[1] == 18 || bytes[1] == 19)
     }
 
     /// `0.0.0.0` / `::` (unspecified).
     public static func isUnspecified(_ string: String) -> Bool {
-        if let bytes = ipv4Bytes(string) {
+        if let bytes = ipv4OrMappedBytes(string) {
             return bytes.allSatisfy { $0 == 0 }
         }
         if let bytes = ipv6Bytes(string) {

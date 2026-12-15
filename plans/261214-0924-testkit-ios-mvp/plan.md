@@ -33,9 +33,9 @@ Greenfield repo (only an initial commit). The full requirement text the user gav
 | 3 | [Phase 3: Tunnel-Provider](./phase-03-tunnel-provider.md) | Done (implemented, verified) |
 | 4 | [Phase 4: HostsMapper-UI](./phase-04-hostsmapper-ui.md) | Done (implemented, verified) |
 | 5 | [Phase 5: Proxy-Passthrough](./phase-05-proxy-passthrough.md) | Done (implemented, verified) |
-| 6 | [Phase 6: MITM-Capture](./phase-06-mitm-capture.md) | Pending |
-| 7 | [Phase 7: Rewrite-Rules](./phase-07-rewrite-rules.md) | Pending |
-| 8 | [Phase 8: Export-Safety-Polish](./phase-08-export-safety-polish.md) | Pending |
+| 6 | [Phase 6: MITM-Capture](./phase-06-mitm-capture.md) | Done (reviewed 2026-12-15, fixes verified) |
+| 7 | [Phase 7: Rewrite-Rules](./phase-07-rewrite-rules.md) | Done (reviewed 2026-12-15, fixes verified) |
+| 8 | [Phase 8: Export-Safety-Polish](./phase-08-export-safety-polish.md) | Done (breakpoints excluded; reviewed 2026-12-15) |
 
 Dependencies: 1 → 2 → {3, 4 can run in parallel: 3 owns `PacketTunnel/`, 4 owns `App/`; `Shared/` is frozen after phase 2, and changes there go through the controller} → 5 → 6 → 7 → 8.
 

@@ -7,6 +7,9 @@ protocol HostsStoring: AnyObject {
     func saveDocument(_ document: ProfilesDocument) throws
     func loadQueryLog() -> [QueryLogEntry]
     func clearQueryLog()
+    /// True when the Traffic Inspector has at least one inspect domain, which
+    /// on its own is enough to start the tunnel (proxy-only mode).
+    func hasInspectDomains() -> Bool
 }
 
 /// Production implementation backed by the App Group.
@@ -31,5 +34,9 @@ final class AppGroupHostsStore: HostsStoring {
 
     func clearQueryLog() {
         store.clearQueryLog()
+    }
+
+    func hasInspectDomains() -> Bool {
+        !store.loadInspectSettings().normalizedInspectDomains.isEmpty
     }
 }

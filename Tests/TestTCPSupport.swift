@@ -29,11 +29,21 @@ final class TestTCPServer {
     }
 
     func start() throws {
-        let listener = try NWListener(using: .tcp)
+        // Bind to 127.0.0.1 explicitly. The Simulator shares the Mac's network
+        // stack, and a wildcard listener loses connections to any host process
+        // already bound to 127.0.0.1 on the same port (the test then talks to
+        // an unrelated server). An explicit bind fails on collision instead.
+        let parameters = NWParameters.tcp
+        parameters.requiredLocalEndpoint = .hostPort(host: "127.0.0.1", port: .any)
+        parameters.allowLocalEndpointReuse = false
+        let listener = try NWListener(using: parameters)
         self.listener = listener
         let ready = DispatchSemaphore(value: 0)
         listener.stateUpdateHandler = { state in
-            if case .ready = state { ready.signal() }
+            switch state {
+            case .ready, .failed, .cancelled: ready.signal()
+            default: break
+            }
         }
         listener.newConnectionHandler = { [weak self] connection in
             self?.accept(connection)

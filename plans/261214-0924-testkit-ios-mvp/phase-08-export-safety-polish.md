@@ -1,7 +1,7 @@
 ---
 phase: 8
 title: "Phase 8: Export-Safety-Polish"
-status: todo
+status: done
 priority: P2
 effort: "2d"
 dependencies: [7]

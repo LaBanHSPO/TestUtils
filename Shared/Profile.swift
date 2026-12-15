@@ -6,11 +6,20 @@ public struct Profile: Identifiable, Codable, Equatable, Sendable {
     public var id: UUID
     public var name: String
     public var entries: [HostEntry]
+    /// Optional rule set applied while this profile is active. nil falls back
+    /// to the document's active set, which keeps older JSON decodable.
+    public var ruleSetID: UUID?
 
-    public init(id: UUID = UUID(), name: String, entries: [HostEntry] = []) {
+    public init(
+        id: UUID = UUID(),
+        name: String,
+        entries: [HostEntry] = [],
+        ruleSetID: UUID? = nil
+    ) {
         self.id = id
         self.name = name
         self.entries = entries
+        self.ruleSetID = ruleSetID
     }
 
     public var enabledEntries: [HostEntry] {

@@ -123,6 +123,21 @@ public final class AppGroupStore {
         try write(settings, fileName: TestKitConstants.FileName.inspectSettings)
     }
 
+    // MARK: - Rewrite rules (module 2)
+
+    public func loadRulesDocument() -> RulesDocument {
+        (try? read(RulesDocument.self, fileName: TestKitConstants.FileName.ruleSets)) ?? RulesDocument.defaultDocument()
+    }
+
+    public func saveRulesDocument(_ document: RulesDocument) throws {
+        try write(document, fileName: TestKitConstants.FileName.ruleSets)
+    }
+
+    /// Map Local files live in the App Group so the extension can serve them.
+    public var mapLocalDirectory: URL {
+        directory(for: TestKitConstants.FileName.mapLocalDirectory)
+    }
+
     // MARK: - Query log
 
     public func loadQueryLog() -> [QueryLogEntry] {

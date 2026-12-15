@@ -126,6 +126,9 @@ final class TunnelManager: NSObject, TunnelControlling {
     }
 
     private func sendProviderMessage(_ name: String) async {
+        if manager == nil {
+            await loadManager()
+        }
         guard let session = manager?.connection as? NETunnelProviderSession,
               session.status == .connected
         else { return }

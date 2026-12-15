@@ -1,6 +1,7 @@
 import Foundation
 import NIOCore
 import NIOHTTP1
+import NIOSSL
 import TestKitShared
 import TunnelCore
 
@@ -29,13 +30,17 @@ final class ProxyConnectionHandler: ChannelInboundHandler {
     private enum Mode {
         case http
         case tunnel
+        /// Decrypted HTTP inside a CONNECT tunnel (phase 6).
+        case mitm
     }
 
     private let runtime: ProxyRuntime
     private let connector: UpstreamConnector
+    private let mitm: MITMContext?
     private let requestTimeout: TimeAmount
     private let idleTimeout: TimeAmount
     private let onSession: (CapturedSession) -> Void
+    private let onClientHandshake: (_ host: String, _ port: Int, _ succeeded: Bool) -> Void
 
     private var mode: Mode = .http
     private var upstream: Channel?
@@ -47,21 +52,33 @@ final class ProxyConnectionHandler: ChannelInboundHandler {
     init(
         runtime: ProxyRuntime,
         connector: UpstreamConnector,
+        mitm: MITMContext?,
         requestTimeout: TimeAmount,
         idleTimeout: TimeAmount,
-        onSession: @escaping (CapturedSession) -> Void
+        onSession: @escaping (CapturedSession) -> Void,
+        onClientHandshake: @escaping (_ host: String, _ port: Int, _ succeeded: Bool) -> Void = { _, _, _ in }
     ) {
         self.runtime = runtime
         self.connector = connector
+        self.mitm = mitm
         self.requestTimeout = requestTimeout
         self.idleTimeout = idleTimeout
         self.onSession = onSession
+        self.onClientHandshake = onClientHandshake
     }
 
     // MARK: - Inbound
 
     func channelRead(context: ChannelHandlerContext, data: NIOAny) {
-        guard mode == .http else { return }
+        switch mode {
+        case .http:
+            break
+        case .mitm, .tunnel:
+            // The HTTP handler is removed once the pipeline switches, but if a
+            // part arrives in the same read cycle it must not be swallowed.
+            context.fireChannelRead(data)
+            return
+        }
         switch unwrapInboundIn(data) {
         case .head(let head):
             handleHead(head, context: context)
@@ -153,8 +170,9 @@ final class ProxyConnectionHandler: ChannelInboundHandler {
             finisher: finisher,
             clientChannel: clientChannel,
             onFinished: { [weak self] in
+                // The response handler closes the client only after the final
+                // `.end` write completes; closing here would cut the tail.
                 self?.timeoutTask?.cancel()
-                clientChannel.close(promise: nil)
             }
         )
         var rewritten = head
@@ -186,15 +204,15 @@ final class ProxyConnectionHandler: ChannelInboundHandler {
             respondAndFinish(context: context, status: .badRequest, state: nil, reason: "bad CONNECT target")
             return
         }
-        let settings = runtime.settings
-        let isBypassed = settings.isBypassed(host: host)
+        let isBypassed = runtime.isBypassed(host: host)
+        let canDecrypt = mitm != nil && runtime.shouldDecrypt(host: host)
         let sessionState = ProxySessionState(
             scheme: "https",
             method: "CONNECT",
             host: host,
             port: port,
             path: "",
-            state: isBypassed ? .bypassed : .tunnel
+            state: canDecrypt ? .decrypted : (isBypassed ? .bypassed : .tunnel)
         )
         state = sessionState
         let finisher = SessionFinisher(state: sessionState, recorder: onSession)
@@ -203,6 +221,29 @@ final class ProxyConnectionHandler: ChannelInboundHandler {
 
         context.channel.setOption(ChannelOptions.autoRead, value: false).whenFailure { _ in }
 
+        if canDecrypt, let mitm {
+            let leafContext: NIOSSLContext
+            do {
+                leafContext = try mitm.leafCertCache.context(for: host)
+            } catch {
+                // A leaf could not be issued: fall back to a metadata-only
+                // tunnel instead of breaking the user's connection.
+                sessionState.setState(.tunnel)
+                connectAndTunnel(host: host, port: port, context: context, finisher: finisher)
+                return
+            }
+            startMITM(host: host, port: port, leafContext: leafContext, context: context, finisher: finisher)
+        } else {
+            connectAndTunnel(host: host, port: port, context: context, finisher: finisher)
+        }
+    }
+
+    private func connectAndTunnel(
+        host: String,
+        port: Int,
+        context: ChannelHandlerContext,
+        finisher: SessionFinisher
+    ) {
         connector.connect(host: host, port: port, on: context.eventLoop).whenComplete { [weak self] result in
             guard let self else { return }
             switch result {
@@ -217,6 +258,120 @@ final class ProxyConnectionHandler: ChannelInboundHandler {
                 self.upstream = channel
                 self.switchToTunnel(context: context, finisher: finisher)
             }
+        }
+    }
+
+    // MARK: - MITM start
+
+    private func startMITM(
+        host: String,
+        port: Int,
+        leafContext: NIOSSLContext,
+        context: ChannelHandlerContext,
+        finisher: SessionFinisher
+    ) {
+        guard let mitm else {
+            finisher.state.setState(.tunnel)
+            connectAndTunnel(host: host, port: port, context: context, finisher: finisher)
+            return
+        }
+
+        let serverTLS: NIOSSLServerHandler
+        do {
+            serverTLS = try NIOSSLServerHandler(context: leafContext)
+        } catch {
+            finisher.state.setState(.tunnel)
+            connectAndTunnel(host: host, port: port, context: context, finisher: finisher)
+            return
+        }
+
+        let responseHead = HTTPResponseHead(version: .http1_1, status: .ok)
+        context.writeAndFlush(wrapOutboundOut(.head(responseHead))).whenComplete { [weak self] result in
+            guard let self else { return }
+            context.eventLoop.execute {
+                if case .failure(let error) = result {
+                    self.respondAndFinish(
+                        context: context,
+                        status: .badGateway,
+                        state: finisher,
+                        reason: "200 response failed: \(error)"
+                    )
+                    return
+                }
+                self.installMITMPipeline(
+                    host: host,
+                    port: port,
+                    serverTLS: serverTLS,
+                    mitm: mitm,
+                    context: context,
+                    finisher: finisher
+                )
+            }
+        }
+    }
+
+    private func installMITMPipeline(
+        host: String,
+        port: Int,
+        serverTLS: NIOSSLServerHandler,
+        mitm: MITMContext,
+        context: ChannelHandlerContext,
+        finisher: SessionFinisher
+    ) {
+        mode = .mitm
+        timeoutTask?.cancel()
+        timeoutTask = nil
+
+        let clientChannel = context.channel
+        let onClientHandshake = self.onClientHandshake
+        // The request/idle timeout lives on the MITM handler: this handler is
+        // removed from the pipeline below, so a timer owned by it would lose
+        // its context and never fire.
+        let handler = MITMClientHandler(
+            runtime: runtime,
+            connector: connector,
+            mitm: mitm,
+            finisher: finisher,
+            targetHost: host,
+            targetPort: port,
+            eventLoop: context.eventLoop,
+            requestTimeout: requestTimeout,
+            idleTimeout: idleTimeout,
+            onClientHandshake: { succeeded in
+                onClientHandshake(host, port, succeeded)
+            },
+            onFinished: {}
+        )
+
+        let pipeline = clientChannel.pipeline
+        do {
+            // Already on the event loop here, so the synchronous view avoids a
+            // chain of futures for a straight-line pipeline rewrite.
+            let sync = pipeline.syncOperations
+            try sync.removeHandler(name: ProxyPipelineNames.httpEncoder)
+            try sync.removeHandler(name: ProxyPipelineNames.httpDecoder)
+            try sync.addHandler(serverTLS, name: MITMPipelineNames.serverTLS, position: .first)
+            try sync.addHandler(
+                HTTPResponseEncoder(),
+                name: MITMPipelineNames.httpEncoder,
+                position: .before(self)
+            )
+            try sync.addHandler(
+                ByteToMessageHandler(HTTPRequestDecoder(leftOverBytesStrategy: .forwardBytes)),
+                name: MITMPipelineNames.httpDecoder,
+                position: .before(self)
+            )
+            try sync.addHandler(
+                handler,
+                name: MITMPipelineNames.handler,
+                position: .before(self)
+            )
+            _ = try sync.removeHandler(name: ProxyPipelineNames.handler)
+            clientChannel.setOption(ChannelOptions.autoRead, value: true).whenFailure { _ in }
+        } catch {
+            finisher.state.fail("mitm pipeline failed: \(error)")
+            finisher.finish()
+            clientChannel.close(promise: nil)
         }
     }
 
