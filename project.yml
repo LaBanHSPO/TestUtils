@@ -58,6 +58,7 @@ targets:
       path: App/Info.plist
       properties:
         CFBundleDisplayName: TestKit
+        ITSAppUsesNonExemptEncryption: false
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
@@ -100,6 +101,7 @@ targets:
       path: PacketTunnel/Info.plist
       properties:
         CFBundleDisplayName: TestKit Tunnel
+        ITSAppUsesNonExemptEncryption: false
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:

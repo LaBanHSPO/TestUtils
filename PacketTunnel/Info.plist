@@ -27,6 +27,8 @@
 		<key>NSExtensionPrincipalClass</key>
 		<string>$(PRODUCT_MODULE_NAME).PacketTunnelProvider</string>
 	</dict>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>TKAppBundleID</key>
 	<string>$(APP_BUNDLE_ID)</string>
 	<key>TKAppGroupID</key>
