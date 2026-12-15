@@ -24,19 +24,19 @@ public enum TestKitConstants {
     // MARK: Identity
 
     public static var appBundleID: String {
-        InfoPlistValue.string(TestKitInfoKey.appBundleID, fallback: "com.pan.testkit")
+        InfoPlistValue.string(TestKitInfoKey.appBundleID, fallback: "com.labanhspo.testkit")
     }
 
     public static var extensionBundleID: String {
-        InfoPlistValue.string(TestKitInfoKey.extensionBundleID, fallback: "com.pan.testkit.PacketTunnel")
+        InfoPlistValue.string(TestKitInfoKey.extensionBundleID, fallback: "com.labanhspo.testkit.PacketTunnel")
     }
 
     public static var appGroupID: String {
-        InfoPlistValue.string(TestKitInfoKey.appGroupID, fallback: "group.com.pan.testkit")
+        InfoPlistValue.string(TestKitInfoKey.appGroupID, fallback: "group.com.labanhspo.testkit")
     }
 
     public static var keychainAccessGroup: String {
-        InfoPlistValue.string(TestKitInfoKey.keychainAccessGroup, fallback: "com.pan.testkit.shared")
+        InfoPlistValue.string(TestKitInfoKey.keychainAccessGroup, fallback: "com.labanhspo.testkit.shared")
     }
 
     /// `NETunnelProviderManager` configuration display name.

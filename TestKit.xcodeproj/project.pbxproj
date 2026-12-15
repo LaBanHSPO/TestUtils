@@ -25,6 +25,7 @@
 		21A0B526B4FE9F00411E0005 /* libz.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = C5FCC4F18E74FF6968C05B3E /* libz.tbd */; };
 		24244832C32A943F02166C8A /* TunnelCore.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = D2F151B85F278D3EFCBBB6E5 /* TunnelCore.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		27CC3C85FF3F90EEFAFC1CC5 /* ExportSharing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E0B45CE5DD610ED9233335C /* ExportSharing.swift */; };
+		2862E0CA7D54F2741E6331C9 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 34314AFD868BA053EF88BBDF /* Assets.xcassets */; };
 		2AC8A99D5B4DA5B1B7C1AD7E /* libsqlite3.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 0A6A5FB445EC0343D841FEFC /* libsqlite3.tbd */; };
 		2F5DAAFB7AC878539F06F722 /* libsqlite3.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 0A6A5FB445EC0343D841FEFC /* libsqlite3.tbd */; };
 		3036629E0479C8DD2BFE86EE /* ExtensionLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85715BEF0A974EC370D4DB29 /* ExtensionLogger.swift */; };
@@ -270,6 +271,7 @@
 		2876CBC232B5F2237ACC516B /* SessionExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionExporter.swift; sourceTree = "<group>"; };
 		2F4B448007E9D41D4DF65CD5 /* EntryTestButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntryTestButton.swift; sourceTree = "<group>"; };
 		312210C9C0780DBFBE816494 /* BodyContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BodyContent.swift; sourceTree = "<group>"; };
+		34314AFD868BA053EF88BBDF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		3BD033ECE279529DD0939730 /* MatchTableTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchTableTests.swift; sourceTree = "<group>"; };
 		3E83479F3354EBCD7E27B018 /* QueryLogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QueryLogView.swift; sourceTree = "<group>"; };
 		3EAB8FC9F685CB85B2FE84EE /* ProxyServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProxyServer.swift; sourceTree = "<group>"; };
@@ -602,6 +604,7 @@
 		97EACD4A9B477CE700954160 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				34314AFD868BA053EF88BBDF /* Assets.xcassets */,
 				E723EB4CF61C32B932C99964 /* Localizable.xcstrings */,
 			);
 			path = Resources;
@@ -879,6 +882,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				2862E0CA7D54F2741E6331C9 /* Assets.xcassets in Resources */,
 				C074916E3507307A15BA01C2 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

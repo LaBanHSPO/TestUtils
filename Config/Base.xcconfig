@@ -3,10 +3,10 @@
 // To sign on a device, copy Config/Signing.example.xcconfig to
 // Config/Signing.xcconfig and fill in DEVELOPMENT_TEAM.
 
-APP_BUNDLE_ID = com.pan.testkit
-EXTENSION_BUNDLE_ID = com.pan.testkit.PacketTunnel
-APP_GROUP_ID = group.com.pan.testkit
-KEYCHAIN_ACCESS_GROUP = $(AppIdentifierPrefix)com.pan.testkit.shared
+APP_BUNDLE_ID = com.labanhspo.testkit
+EXTENSION_BUNDLE_ID = com.labanhspo.testkit.PacketTunnel
+APP_GROUP_ID = group.com.labanhspo.testkit
+KEYCHAIN_ACCESS_GROUP = $(AppIdentifierPrefix)com.labanhspo.testkit.shared
 
 // Optional: user-provided signing settings (untracked).
 #include? "Signing.xcconfig"
