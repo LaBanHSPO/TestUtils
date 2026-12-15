@@ -469,14 +469,14 @@ final class MITMClientHandler: ChannelInboundHandler, RemovableChannelHandler {
                 serverHostname: serverHostname
             )
             let sync = channel.pipeline.syncOperations
-            try sync.addHandler(tlsHandler, name: MITMPipelineNames.clientTLS, position: .last)
-            try sync.addHandler(HTTPRequestEncoder(), name: MITMPipelineNames.requestEncoder, position: .last)
+            try sync.addHandler(tlsHandler, name: MITMPipelineNames.clientTLS, position: ChannelPipeline.SynchronousOperations.Position.last)
+            try sync.addHandler(HTTPRequestEncoder(), name: MITMPipelineNames.requestEncoder, position: ChannelPipeline.SynchronousOperations.Position.last)
             try sync.addHandler(
                 ByteToMessageHandler(HTTPResponseDecoder(leftOverBytesStrategy: .forwardBytes)),
                 name: MITMPipelineNames.responseDecoder,
-                position: .last
+                position: ChannelPipeline.SynchronousOperations.Position.last
             )
-            try sync.addHandler(responds, name: MITMPipelineNames.upstreamHandler, position: .last)
+            try sync.addHandler(responds, name: MITMPipelineNames.upstreamHandler, position: ChannelPipeline.SynchronousOperations.Position.last)
         } catch {
             respondAndClose(context: context, status: .internalServerError, reason: "upstream TLS setup failed: \(error)")
             return
@@ -1228,7 +1228,7 @@ final class MITMUpstreamHandler: ChannelInboundHandler, RemovableChannelHandler 
                 onClosed: onClosed
             )
             try sync.removeHandler(name: MITMPipelineNames.upstreamHandler)
-            try sync.addHandler(upstreamRelay, name: "mitm.upstreamRelay", position: .last)
+            try sync.addHandler(upstreamRelay, name: "mitm.upstreamRelay", position: ChannelPipeline.SynchronousOperations.Position.last)
             try sync.removeHandler(name: MITMPipelineNames.responseDecoder)
             try sync.removeHandler(name: MITMPipelineNames.requestEncoder)
         } catch {
@@ -1249,7 +1249,7 @@ final class MITMUpstreamHandler: ChannelInboundHandler, RemovableChannelHandler 
             )
             try? sync.removeHandler(name: "mitm.clientWritability")
             try sync.removeHandler(name: MITMPipelineNames.handler)
-            try sync.addHandler(clientRelay, name: "mitm.clientRelay", position: .last)
+            try sync.addHandler(clientRelay, name: "mitm.clientRelay", position: ChannelPipeline.SynchronousOperations.Position.last)
             try sync.removeHandler(name: MITMPipelineNames.httpDecoder)
             try sync.removeHandler(name: MITMPipelineNames.httpEncoder)
             clientChannel.setOption(ChannelOptions.autoRead, value: true).whenFailure { _ in }

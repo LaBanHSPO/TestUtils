@@ -350,7 +350,7 @@ final class ProxyConnectionHandler: ChannelInboundHandler {
             let sync = pipeline.syncOperations
             try sync.removeHandler(name: ProxyPipelineNames.httpEncoder)
             try sync.removeHandler(name: ProxyPipelineNames.httpDecoder)
-            try sync.addHandler(serverTLS, name: MITMPipelineNames.serverTLS, position: .first)
+            try sync.addHandler(serverTLS, name: MITMPipelineNames.serverTLS, position: ChannelPipeline.SynchronousOperations.Position.first)
             try sync.addHandler(
                 HTTPResponseEncoder(),
                 name: MITMPipelineNames.httpEncoder,
