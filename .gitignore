@@ -1,15 +1,14 @@
 # Xcode
-*.xcodeproj
-*.xcworkspace
+# The generated TestKit.xcodeproj (with shared schemes and Package.resolved)
+# and the generated Info.plists are committed so Xcode Cloud can read the
+# project before any script runs. project.yml stays the source of truth:
+# ci_scripts/ci_post_clone.sh regenerates the project on every cloud build.
+/*.xcworkspace
 DerivedData/
 .build/
 build/
 xcuserdata/
 *.xcuserstate
-
-# Generated plists (XcodeGen writes them from project.yml)
-App/Info.plist
-PacketTunnel/Info.plist
 
 # Signing (never commit a team id / profiles)
 Config/Signing.xcconfig
