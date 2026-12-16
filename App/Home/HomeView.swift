@@ -42,6 +42,10 @@ struct HomeView: View {
             }
         }
         .navigationTitle("home.title")
+        // Only the root screen carries the bar; pushed screens keep their full height.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            ConnectionBar()
+        }
     }
 }
 

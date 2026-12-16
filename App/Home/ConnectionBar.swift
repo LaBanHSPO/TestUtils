@@ -67,8 +67,8 @@ struct ConnectionBar: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Circle()
-                        .fill(hosts.isConnected ? Color.green : Color.secondary)
-                        .frame(width: 9, height: 9)
+                        .fill(statusColor)
+                        .frame(width: 8, height: 8)
                     Text(LocalizedStringKey(hosts.statusKey))
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(hosts.isConnected ? .green : .primary)
@@ -78,10 +78,10 @@ struct ConnectionBar: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
+                    .padding(.leading, 14)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
-
-            Spacer(minLength: 0)
 
             if inspector.isMITMActive {
                 badge(
@@ -104,19 +104,32 @@ struct ConnectionBar: View {
             Button {
                 Task { await hosts.toggleConnection() }
             } label: {
-                Text(hosts.isConnected ? "hosts.disconnect" : "hosts.connect")
+                Text(isOn ? "hosts.disconnect" : "hosts.connect")
                     .font(.subheadline.weight(.semibold))
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 4)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .frame(width: 96, height: 20)
             }
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.capsule)
-            .tint(hosts.isConnected ? .red : .accentColor)
-            .disabled(hosts.connectionState.isBusy)
+            .controlSize(.regular)
+            .tint(isOn ? .red : .accentColor)
+            .disabled(hosts.connectionState == .disconnecting)
             .accessibilityHint(Text("hosts.connect.hint"))
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 8)
+        .padding(.vertical, 10)
+    }
+
+    /// Connected or connecting: the button cancels, so a stuck attempt can always be undone.
+    private var isOn: Bool {
+        hosts.isConnected || hosts.connectionState == .connecting
+    }
+
+    private var statusColor: Color {
+        if hosts.isConnected { return .green }
+        if hosts.connectionState.isBusy { return .orange }
+        return .secondary
     }
 
     private func badge(

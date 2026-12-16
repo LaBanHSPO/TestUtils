@@ -21,9 +21,6 @@ struct TestKitApp: App {
             NavigationStack {
                 HomeView()
             }
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                ConnectionBar()
-            }
             .environmentObject(hostsModel)
             .environmentObject(inspectorModel)
         }

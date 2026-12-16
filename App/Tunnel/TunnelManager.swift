@@ -1,6 +1,7 @@
 import Foundation
 import NetworkExtension
 import os
+import UIKit
 import TestKitShared
 
 /// Wraps the single `NETunnelProviderManager` configuration for the app.
@@ -21,10 +22,29 @@ final class TunnelManager: NSObject, TunnelControlling {
 
     private var manager: NETunnelProviderManager?
     private var statusObserver: NSObjectProtocol?
+    private var foregroundObserver: NSObjectProtocol?
     private let logger = Logger(subsystem: TestKitConstants.appLogSubsystem, category: "tunnel")
 
     override init() {
         super.init()
+        // The status notification can be missed while the app is suspended, so
+        // the bar would stay on "connecting". Re-read the real status on return.
+        foregroundObserver = NotificationCenter.default.addObserver(
+            forName: UIApplication.didBecomeActiveNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                guard let self, let manager = self.manager else { return }
+                self.apply(status: manager.connection.status)
+            }
+        }
+    }
+
+    deinit {
+        if let foregroundObserver {
+            NotificationCenter.default.removeObserver(foregroundObserver)
+        }
     }
 
     /// Loads or creates the VPN configuration. Safe to call repeatedly.
@@ -114,9 +134,10 @@ final class TunnelManager: NSObject, TunnelControlling {
         switch status {
         case .invalid, .disconnected:
             state = .idle
-        case .connecting, .reasserting:
+        case .connecting:
             state = .connecting
-        case .connected:
+        case .connected, .reasserting:
+            // Reasserting is a network change on a live tunnel; traffic still flows.
             state = .connected
         case .disconnecting:
             state = .disconnecting
