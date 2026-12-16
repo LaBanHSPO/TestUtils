@@ -32,7 +32,6 @@
 		315FA121D60167535A1DD02F /* SessionsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE874E5F3B6F64F460F2528E /* SessionsStore.swift */; };
 		322CB2B20A9C02E829CB36DE /* IPv4UDPPacketTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F71DF6C2DAD28FC1BA4F5E34 /* IPv4UDPPacketTests.swift */; };
 		33BCCABD52E6B8F492E6D145 /* TunnelCoreInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72DF9D1A89D668706AE1F6DD /* TunnelCoreInfo.swift */; };
-		34E6139906F144E44D6ACABB /* MITMActiveBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B02D087538C33B705496923 /* MITMActiveBanner.swift */; };
 		3A2E8187F41EA030F185A7F5 /* InspectorViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DCFFC27BC9DC3B7023A6E56 /* InspectorViewModel.swift */; };
 		3A4C34EF4CD863E92FDA89E7 /* ProxyCore.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = D0C2B6C71304A19493A7592C /* ProxyCore.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		3A73B60BF7B886B37F59CACB /* libsqlite3.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 0A6A5FB445EC0343D841FEFC /* libsqlite3.tbd */; };
@@ -64,7 +63,6 @@
 		72B2910A2E4DBDE9A6E9F3CE /* TunnelManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9FBA85590D49C1793A593E6 /* TunnelManager.swift */; };
 		748A3AF439EE33721194B9A4 /* DNSResolverLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF89078BF20705A253A5C928 /* DNSResolverLogicTests.swift */; };
 		7572C76EDE73DF04BE721BAF /* CertificateAuthority.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5974958AA76A04874B8ADA0E /* CertificateAuthority.swift */; };
-		7639AC35B6D43A0BF6E5A857 /* AutoBypassBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2A27A1B5DEED65431B23E58 /* AutoBypassBanner.swift */; };
 		77DD7A9C0B5D68B077407EEE /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E10132165ED2CE6C4F7A038 /* SettingsView.swift */; };
 		780BCCF479172831D0FC5321 /* DarwinObserver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 663B40B2C8AE0B89D2CCEB04 /* DarwinObserver.swift */; };
 		79F91C8C357D3CDD1FDE5137 /* SmokeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00E636820A4843EA38FF696D /* SmokeTests.swift */; };
@@ -122,6 +120,7 @@
 		DAB85EF2E9F5761628E90D82 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46314DB54AD44FBF61ECBC2B /* Constants.swift */; };
 		DE234B97C2DD0BD509AB45BC /* RulesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B05A0712445D483A58214F7B /* RulesStore.swift */; };
 		DEADD12E85319E14399BF185 /* MITMIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C294C2C3C09B5A46EF0E6980 /* MITMIntegrationTests.swift */; };
+		DEC269C1C04AE2F3BD8C810D /* ConnectionBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = D987CE4BC491C5220CA99F7C /* ConnectionBar.swift */; };
 		E0CA562C131E884F80D17B44 /* HostsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D61FB190023FD4F69498A7B /* HostsStore.swift */; };
 		E3D7CB2A49139D5CD2F0C9DA /* libTestKitShared.a in Frameworks */ = {isa = PBXBuildFile; fileRef = B4024FBFE2FF595DDB489ACD /* libTestKitShared.a */; };
 		E60E3C2783F62046302A6D89 /* SessionsListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E05810FF99BD5F4A9A3B9D1A /* SessionsListView.swift */; };
@@ -315,7 +314,6 @@
 		887A3E7AA07443CA0A2784C8 /* DNSFuzzTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DNSFuzzTests.swift; sourceTree = "<group>"; };
 		88DD742EEFDFC9B2111AFD16 /* TestKitTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = TestKitTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		8A6CFACC709193A005F9CCBC /* ValidationMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ValidationMessage.swift; sourceTree = "<group>"; };
-		8B02D087538C33B705496923 /* MITMActiveBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MITMActiveBanner.swift; sourceTree = "<group>"; };
 		8E10132165ED2CE6C4F7A038 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		913B4CEECE04CA4FB39393A8 /* HostEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostEntry.swift; sourceTree = "<group>"; };
 		91AAD24E93957E16010F3DAD /* DNSMessageParsingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DNSMessageParsingTests.swift; sourceTree = "<group>"; };
@@ -355,6 +353,7 @@
 		D72A1B1CD01EBAC4F410E792 /* TunnelControlling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TunnelControlling.swift; sourceTree = "<group>"; };
 		D85E3C9CB078C6DD03ED2DB1 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		D9083B498874ECD905C0ED31 /* ProxyHandlers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProxyHandlers.swift; sourceTree = "<group>"; };
+		D987CE4BC491C5220CA99F7C /* ConnectionBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionBar.swift; sourceTree = "<group>"; };
 		D9A20D840B8F68E28361463E /* PacketTunnel.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = PacketTunnel.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		DBE70F693CB3A29C1D3D1762 /* ProxyConnectionHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProxyConnectionHandler.swift; sourceTree = "<group>"; };
 		E05810FF99BD5F4A9A3B9D1A /* SessionsListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionsListView.swift; sourceTree = "<group>"; };
@@ -365,7 +364,6 @@
 		E98F636799C357B98CD92D90 /* PacketTunnelProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PacketTunnelProvider.swift; sourceTree = "<group>"; };
 		E99392B0DFA450B9A7086C95 /* TestTCPSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestTCPSupport.swift; sourceTree = "<group>"; };
 		EB12AA33CB5ED126B0A75F9D /* InspectorHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InspectorHomeView.swift; sourceTree = "<group>"; };
-		F2A27A1B5DEED65431B23E58 /* AutoBypassBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoBypassBanner.swift; sourceTree = "<group>"; };
 		F71DF6C2DAD28FC1BA4F5E34 /* IPv4UDPPacketTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPv4UDPPacketTests.swift; sourceTree = "<group>"; };
 		FC093D8DD3E832AE3426F3D2 /* SessionRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionRecord.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -649,6 +647,7 @@
 		D0EB3BD200FBD1A3DBAA7C01 /* Home */ = {
 			isa = PBXGroup;
 			children = (
+				D987CE4BC491C5220CA99F7C /* ConnectionBar.swift */,
 				D85E3C9CB078C6DD03ED2DB1 /* HomeView.swift */,
 			);
 			path = Home;
@@ -657,12 +656,10 @@
 		D27B098BDBEC5A495E37C0CA /* Inspector */ = {
 			isa = PBXGroup;
 			children = (
-				F2A27A1B5DEED65431B23E58 /* AutoBypassBanner.swift */,
 				6AC3E31A6416EBBDD29BBDC8 /* CertificateOnboardingView.swift */,
 				EB12AA33CB5ED126B0A75F9D /* InspectorHomeView.swift */,
 				1DCFFC27BC9DC3B7023A6E56 /* InspectorViewModel.swift */,
 				266FCA3650CB2214FEFC6914 /* LocalCertificateServer.swift */,
-				8B02D087538C33B705496923 /* MITMActiveBanner.swift */,
 				5FE190A09E0D43F829CFF3CD /* RepeatRequestView.swift */,
 				D0AA07EB5B9C746FFAA0EB12 /* RepeatRequestViewModel.swift */,
 				4D681AECA21853A8DFFA7474 /* RuleEditorView.swift */,
@@ -938,9 +935,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				7639AC35B6D43A0BF6E5A857 /* AutoBypassBanner.swift in Sources */,
 				994AAF5251AD87E9779501E3 /* BodyContent.swift in Sources */,
 				1C1095EB0B535194DAD9E990 /* CertificateOnboardingView.swift in Sources */,
+				DEC269C1C04AE2F3BD8C810D /* ConnectionBar.swift in Sources */,
 				780BCCF479172831D0FC5321 /* DarwinObserver.swift in Sources */,
 				9DF8CC32812179D0D91AFBB3 /* EntryEditView.swift in Sources */,
 				0EAAB566522FAB127239B7D1 /* EntryTestButton.swift in Sources */,
@@ -955,7 +952,6 @@
 				8F7CD3BE14E056EE9B56A033 /* InspectorHomeView.swift in Sources */,
 				3A2E8187F41EA030F185A7F5 /* InspectorViewModel.swift in Sources */,
 				F497368901776B70F4BD11FD /* LocalCertificateServer.swift in Sources */,
-				34E6139906F144E44D6ACABB /* MITMActiveBanner.swift in Sources */,
 				F7997822C235C91857FAC150 /* ProfilesView.swift in Sources */,
 				44AE52C79F795705848D0B44 /* QueryLogView.swift in Sources */,
 				7CB0C04EBA070D6069145067 /* RepeatRequestView.swift in Sources */,

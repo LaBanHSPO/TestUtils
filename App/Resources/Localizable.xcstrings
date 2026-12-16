@@ -1310,23 +1310,6 @@
         }
       }
     },
-    "hosts.empty.warning": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Turn on at least one host in Step 1 before connecting."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hãy bật ít nhất một host ở Bước 1 trước khi kết nối."
-          }
-        }
-      }
-    },
     "hosts.entry.address.footer": {
       "extractionState": "manual",
       "localizations": {
@@ -2540,13 +2523,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The tunnel is not connected. Connect it in Hosts Mapper to capture traffic."
+            "value": "The tunnel is not connected. Tap Connect at the bottom to capture traffic."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đường hầm chưa kết nối. Hãy kết nối trong Ánh xạ host để ghi lưu lượng."
+            "value": "Đường hầm chưa kết nối. Bấm Kết nối ở thanh dưới để ghi lưu lượng."
           }
         }
       }
@@ -6433,13 +6416,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Step 1 · Choose hosts to redirect"
+            "value": "Choose hosts to redirect"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bước 1 · Chọn host cần chuyển hướng"
+            "value": "Chọn host cần chuyển hướng"
           }
         }
       }
@@ -6457,23 +6440,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Host đang bật: %lld"
-          }
-        }
-      }
-    },
-    "hosts.step2.header": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Step 2 · Turn on redirection"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bước 2 · Bật chuyển hướng"
           }
         }
       }

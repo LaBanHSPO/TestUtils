@@ -75,14 +75,9 @@ struct HostsMapperView: View {
             }
 
             Section {
-                connectionCard
-            } header: {
-                Text("hosts.step2.header")
-            } footer: {
                 Text("hosts.connection.detail")
-            }
-
-            Section {
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
                 Text("hosts.privacy.note")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
@@ -120,21 +115,6 @@ struct HostsMapperView: View {
                 HelpView()
             }
         }
-        .alert(
-            "common.error",
-            isPresented: Binding(
-                get: { model.alertMessage != nil },
-                set: { isPresented in
-                    if !isPresented { model.alertMessage = nil }
-                }
-            )
-        ) {
-            Button("common.ok", role: .cancel) {
-                model.alertMessage = nil
-            }
-        } message: {
-            Text(model.alertMessage ?? "")
-        }
     }
 
     // MARK: - Pieces
@@ -148,44 +128,6 @@ struct HostsMapperView: View {
                 .foregroundStyle(.secondary)
         }
         .padding(.vertical, 6)
-    }
-
-    private var connectionCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
-                Circle()
-                    .fill(model.isConnected ? Color.green : Color.secondary)
-                    .frame(width: 10, height: 10)
-                Text(LocalizedStringKey(model.statusKey))
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(model.isConnected ? .green : .primary)
-                Spacer()
-                Text("hosts.step2.enabledCount \(model.enabledEntriesCount)")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-            .accessibilityElement(children: .combine)
-
-            if model.enabledEntriesCount == 0 && !model.isConnected {
-                Label("hosts.empty.warning", systemImage: "exclamationmark.triangle.fill")
-                    .font(.footnote)
-                    .foregroundStyle(.orange)
-            }
-
-            Button {
-                Task { await model.toggleConnection() }
-            } label: {
-                Text(model.isConnected ? "hosts.disconnect" : "hosts.connect")
-                    .font(.body.weight(.semibold))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(model.isConnected ? .red : .accentColor)
-            .disabled(model.connectionState.isBusy)
-            .accessibilityHint(Text("hosts.connect.hint"))
-        }
-        .padding(.vertical, 4)
     }
 
     private var profileRow: some View {

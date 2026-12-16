@@ -5,6 +5,7 @@ import TestKitShared
 /// the sessions list. The authorized-use warning is shown once.
 struct InspectorHomeView: View {
     @EnvironmentObject private var model: InspectorViewModel
+    @EnvironmentObject private var hosts: HostsMapperViewModel
     @AppStorage("inspector.authorizedWarningSeen") private var warningSeen = false
     @State private var newInspectDomain = ""
     @State private var newBypassDomain = ""
@@ -15,7 +16,7 @@ struct InspectorHomeView: View {
 
     var body: some View {
         List {
-            if !model.isTunnelConnected {
+            if !hosts.isConnected {
                 Section {
                     Label("inspector.tunnel.disconnected", systemImage: "wifi.slash")
                         .font(.callout)

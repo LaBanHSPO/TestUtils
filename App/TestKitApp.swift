@@ -6,12 +6,13 @@ struct TestKitApp: App {
     @StateObject private var inspectorModel: InspectorViewModel
 
     init() {
-        // One connection object per area keeps the VPN status observation simple.
+        // Both areas share one tunnel, so the connection bar and the inspector agree on its state.
+        let tunnel = TunnelManager()
         _hostsModel = StateObject(
-            wrappedValue: HostsMapperViewModel(store: AppGroupHostsStore(), tunnel: TunnelManager())
+            wrappedValue: HostsMapperViewModel(store: AppGroupHostsStore(), tunnel: tunnel)
         )
         _inspectorModel = StateObject(
-            wrappedValue: InspectorViewModel(tunnel: TunnelManager())
+            wrappedValue: InspectorViewModel(tunnel: tunnel)
         )
     }
 
@@ -20,11 +21,8 @@ struct TestKitApp: App {
             NavigationStack {
                 HomeView()
             }
-            .safeAreaInset(edge: .top, spacing: 0) {
-                VStack(spacing: 0) {
-                    MITMActiveBanner()
-                    AutoBypassBanner()
-                }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                ConnectionBar()
             }
             .environmentObject(hostsModel)
             .environmentObject(inspectorModel)
